@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#141715">
+<script src="config.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Planer">
@@ -238,6 +239,13 @@ nav button.on svg{animation:tabpop .42s var(--spring)}
 #sc{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px}
 .scb{width:100%;max-width:420px;background:var(--card);border-radius:18px;padding:14px}
 #scv{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#000;margin-bottom:8px}
+.aibox{margin-bottom:12px}.aibox textarea{margin-top:0}
+.ir{display:block!important;padding:9px 0!important}
+.ir1{display:flex;align-items:center;gap:6px}
+.ir1 .in{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:var(--ink);font:inherit;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.is{color:var(--mute);font-size:12.5px;margin-top:3px}
+.itot{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:var(--bg);border-radius:12px;padding:10px 12px;margin:8px 0 10px}
+.itot span{color:var(--mute);font-size:13px}.itot b{font-size:17px}.itot small{color:var(--mute);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -258,10 +266,11 @@ nav button.on svg{animation:tabpop .42s var(--spring)}
     <div class="sg" id="sg"></div>
     <div class="qrow" id="qrow"><span>Ilość</span><div class="stp"><button type="button" data-a="qm" aria-label="Mniej">−</button><input id="qt" type="number" inputmode="decimal" min="0.5" step="0.5" value="1"><button type="button" data-a="qp" aria-label="Więcej">+</button></div></div>
     <details id="pr"><summary>Produkty z gramaturą</summary><div class="dc">
+      <div class="aibox"><textarea id="aiq" rows="2" placeholder="Opisz posiłek dla AI, np. 2 jajka i kanapka z szynką"></textarea><div class="acts" style="margin-top:8px"><button class="ghost" type="button" id="aiqb" data-a="aiq">Policz z AI</button><button class="ghost" type="button" id="aipb" data-a="aphoto">Zdjęcie posiłku (AI)</button></div><p class="empty" id="aiqm" style="margin-top:8px"></p></div>
       <div id="il"></div>
       <input id="ps" placeholder="Szukaj produktu, np. skyr, jajko, bułka" autocomplete="off">
       <div id="pl"></div>
-      <div class="acts" style="margin-top:8px"><button class="ghost" type="button" data-a="bar">Skanuj kod</button><button class="ghost" type="button" id="lab" data-a="lab" hidden>Etykieta (AI)</button><button class="ghost" type="button" data-a="off">Szukaj w sieci</button><button class="ghost" type="button" data-a="pman">Dodaj ręcznie</button></div>
+      <div class="acts" style="margin-top:8px"><button class="ghost" type="button" data-a="bar">Skanuj kod</button><button class="ghost" type="button" id="lab" data-a="lab">Etykieta (AI)</button><button class="ghost" type="button" data-a="off">Szukaj w sieci</button><button class="ghost" type="button" data-a="pman">Dodaj ręcznie</button></div>
       <p class="empty" id="pm" style="margin-top:8px"></p>
       <div id="pd" hidden>
         <label>Nazwa produktu<input id="pdn"></label>
@@ -283,7 +292,7 @@ nav button.on svg{animation:tabpop .42s var(--spring)}
     <details id="ex"><summary>Składniki i zdjęcie (opcjonalnie)</summary><div class="dc">
       <label>Składniki z gramaturą (np. 100 g skyru, 50 g borówek)<textarea id="ig" rows="3"></textarea></label>
       <div><button class="ghost" id="lcb" data-a="lc" type="button" style="margin-top:10px">Policz z bazy produktów</button><p class="empty" id="lcm" style="margin-top:6px"></p></div>
-      <div id="ai"><button class="ghost" id="aib" data-a="ai" type="button" style="margin:10px 6px 0 0">Policz makro (AI)</button><button class="ghost" id="aip" data-a="aip" type="button" style="margin-top:10px" hidden>Policz ze zdjęcia (AI)</button><p class="empty" id="aim" style="margin-top:6px"></p></div>
+      <div id="ai" hidden><button class="ghost" id="aib" data-a="ai" type="button" style="margin:10px 6px 0 0">Policz makro (AI)</button><button class="ghost" id="aip" data-a="aip" type="button" style="margin-top:10px" hidden>Policz ze zdjęcia (AI)</button><p class="empty" id="aim" style="margin-top:6px"></p></div>
       <div class="pv"><img id="pi" class="th" alt="" hidden><button class="ghost" data-a="photo">Dodaj zdjęcie</button><button class="ghost" id="rp" data-a="rmph" hidden>Usuń zdjęcie</button></div>
       <input id="pf" type="file" accept="image/*" hidden>
     </div></details>
@@ -336,7 +345,7 @@ function tipHTML(){
 function setImg(v){curImg=v||'';$('#pi').hidden=!curImg;$('#rp').hidden=!curImg;if(curImg)$('#pi').src=curImg;$('#aip').hidden=!(curImg&&imgReady())}
 function pickPhoto(f){
   const r=new FileReader();
-  r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);setImg(c.toDataURL('image/jpeg',.7));$('#ex').open=true};im.src=r.result};
+  r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);setImg(c.toDataURL('image/jpeg',.7));if(aiAfter){aiAfter=false;aiItems(true,true)}else $('#ex').open=true};im.src=r.result};
   r.readAsDataURL(f);
 }
 
@@ -378,38 +387,17 @@ async function aiPhoto(){
 let SMP=null;
 let IMGOK=false;(async()=>{try{if(window.claude&&claude.use){SMP=await claude.use('sample');if(SMP){$('#ai').hidden=false;try{IMGOK=!!(await SMP.limits()).images}catch(e){}setImg(curImg);refreshAI()}}}catch(e){}})();
 async function aiCalc(){
-  const ing = $('#ig').value.trim() || $('#nm').value.trim();
-  const n = $('#aim'), b = $('#aib');
-  if(!ing){
-    n.textContent = 'Wpisz nazwę posiłku lub składniki z gramaturą, np. 100 g skyru, 50 g borówek.';
-    return;
-  }
-  b.disabled = true; b.textContent = 'Liczę…'; n.textContent = '';
-  try {
-    const prompt = 'Jesteś dietetykiem. Oblicz łączne wartości odżywcze całego posiłku na podstawie opisu: ' + ing + '. Jeśli brakuje gramatury, przyjmij typową porcję. Odpowiedz wyłącznie czystym obiektem JSON w formacie {"kcal":liczba,"p":liczba,"f":liczba,"c":liczba}, gdzie p to białko, f tłuszcze, c węglowodany w gramach. Żadnego innego tekstu ani markdown.';
-    
-    const res = await fetch('https://plan-posilkow-ai.maks-sokole-oko.workers.dev', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt })
-    });
-
-    const data = await res.json();
-    if (!data.reply) throw new Error('Brak odpowiedzi z serwera');
-
-    const j = JSON.parse(data.reply.match(/\{[\s\S]*\}/)[0]);
-    const v = [j.kcal, j.p, j.f, j.c].map(x => Math.round(+x * 10) / 10);
-    
-    if(v.some(isNaN)) throw new Error('Błędny format liczb');
-    
-    [1,2,3,4].forEach((i,k) => $('#m'+i).value = k ? v[k] : Math.round(v[0]));
-    openD($('#mx'));
-    n.textContent = 'Szacunek AI (Groq). Sprawdź i popraw w razie potrzeby.';
-  } catch(e) {
-    console.error(e);
-    n.textContent = 'Nie udało się policzyć. Sprawdź połączenie i spróbuj ponownie.';
-  }
-  b.disabled = false; b.textContent = 'Policz makro (AI)';
+  const ing=$('#ig').value.trim(),n=$('#aim'),b=$('#aib');
+  if(!ing){n.textContent='Wpisz składniki z gramaturą, np. 100 g skyru, 50 g borówek.';return}
+  b.disabled=true;b.textContent='Liczę…';n.textContent='';
+  try{
+    const r=await SMP('Jesteś dietetykiem. Oblicz łączne wartości odżywcze całego posiłku na podstawie składników z gramaturą: '+ing+'. Jeśli brakuje gramatury, przyjmij typową porcję. Odpowiedz wyłącznie obiektem JSON w formacie {"kcal":liczba,"p":liczba,"f":liczba,"c":liczba}, gdzie p to białko, f tłuszcze, c węglowodany w gramach. Żadnego innego tekstu.');
+    const j=JSON.parse(r.text.match(/\{[\s\S]*\}/)[0]),v=[j.kcal,j.p,j.f,j.c].map(x=>Math.round(+x*10)/10);
+    if(v.some(isNaN))throw 0;
+    [1,2,3,4].forEach((i,k)=>$('#m'+i).value=k?v[k]:Math.round(v[0]));
+    openD($('#mx'));n.textContent='Szacunek AI. Sprawdź i popraw w razie potrzeby.';
+  }catch(e){n.textContent=e&&e.code==='not_granted'?'Brak zgody na użycie AI.':'Nie udało się policzyć. Spróbuj ponownie.'}
+  b.disabled=false;b.textContent='Policz makro (AI)';
 }
 let openId=null;
 function mealRow(m){
@@ -630,11 +618,12 @@ function countUp(){
   const step=t=>{const q=Math.min(1,(t-t0)/650),e=1-Math.pow(1-q,3);el.textContent=Math.round(from+(to-from)*e);if(q<1&&el.isConnected)requestAnimationFrame(step)};
   el.textContent=from;requestAnimationFrame(step);
 }
-let curItems=[],prodRes=[],scStream=null,scTimer=null,scReader=null,IMGOK2=0;
-const aiCfg=()=>S.set.ai&&S.set.ai.url?S.set.ai:null;
+let curItems=[],prodRes=[],scStream=null,scTimer=null,scReader=null,IMGOK2=0,aiAfter=false,editIdx=null;
+const aiCfg=()=>S.set.ai&&S.set.ai.url?S.set.ai:(window.PLANER_CONFIG&&PLANER_CONFIG.aiUrl?{url:PLANER_CONFIG.aiUrl,key:PLANER_CONFIG.aiKey||''}:null);
 const aiReady=()=>!!SMP||!!aiCfg();
 const imgReady=()=>aiCfg()?true:IMGOK;
-function refreshAI(){const a=$('#ai'),q=$('#aip'),l=$('#lab');if(a)a.hidden=!aiReady();if(q)q.hidden=!(curImg&&imgReady());if(l)l.hidden=!(aiReady()&&imgReady())}
+function refreshAI(){const a=$('#ai'),q=$('#aip');if(a)a.hidden=!aiReady();if(q)q.hidden=!(curImg&&imgReady())}
+const HINT='AI nie jest jeszcze skonfigurowane. Adres serwera wpisuje się raz w pliku config.js (instrukcja w README), potem działa samo.';
 const aiErr=e=>e&&e.message==='noai'?'AI jest niedostępne. Ustaw serwer AI w Ustawieniach.':'Nie udało się. Spróbuj ponownie.'+(e&&e.message&&e.message!=='noai'&&e.message!=='empty'?' ('+String(e.message).slice(0,70)+')':'');
 async function aiAsk(prompt,img){
   const c=aiCfg();
@@ -650,18 +639,24 @@ async function aiAsk(prompt,img){
 const jparse=t=>JSON.parse(String(t).match(/\{[\s\S]*\}/)[0]);
 const num2=v=>{v=parseFloat(String(v).replace(',','.'));return isNaN(v)?0:v};
 function setItems(a){curItems=a;renderItems()}
-function renderItems(){
+const R1=v=>Math.round(v*10)/10;
+const itemSub=it=>{const x=it.g/100;return Math.round(it.k*x)+' kcal, B '+R1(it.p*x)+' g, T '+R1(it.f*x)+' g, W '+R1(it.c*x)+' g'};
+function saveFood(p){const key=nkey(p.n),e=S.foods.find(x=>nkey(x.n)===key),rec={n:p.n,k:p.k,p:p.p,f:p.f,c:p.c,u:p.u||0};if(e)Object.assign(e,rec);else S.foods.push(rec);save()}
+function addItem(p,g){curItems.push({n:p.n,g:g||p.g||p.u||100,k:+p.k||0,p:+p.p||0,f:+p.f||0,c:+p.c||0});renderItems(curItems.length-1)}
+function renderItems(foc){
   const L=$('#il');if(!L)return;
-  L.innerHTML=curItems.map((it,i)=>`<div class="ir"><span class="in">${esc(it.n)}</span><button class="stb" data-a="gm" data-i="${i}" aria-label="Mniej">−</button><input class="ig2" data-i="${i}" type="number" inputmode="decimal" value="${it.g}" min="0"><button class="stb" data-a="gp" data-i="${i}" aria-label="Więcej">+</button><span class="gu">g</span><b class="ik">${Math.round(it.g*it.k/100)}</b><button class="x" data-a="idel" data-i="${i}" aria-label="Usuń">×</button></div>`).join('')+(curItems.length?`<p class="empty" style="margin:4px 2px 10px">Liczba przy gramach to kcal. Makro posiłku liczy się z tej listy.</p>`:'');
+  L.innerHTML=curItems.map((it,i)=>`<div class="ir"><div class="ir1"><button class="in" data-a="iedit" data-i="${i}">${esc(it.n)}</button><button class="stb" data-a="gm" data-i="${i}" aria-label="Mniej">−</button><input class="ig2" data-i="${i}" type="number" inputmode="decimal" value="${it.g}" min="0"><button class="stb" data-a="gp" data-i="${i}" aria-label="Więcej">+</button><span class="gu">g</span><button class="x" data-a="idel" data-i="${i}" aria-label="Usuń">×</button></div><div class="is" data-i="${i}">${itemSub(it)}</div></div>`).join('')+(curItems.length?`<div class="itot" id="itot"></div>`:'');
   recalcItems();
+  if(foc!=null){const e=L.querySelector('.ig2[data-i="'+foc+'"]');if(e){e.focus();e.select()}}
 }
 function recalcItems(){
   if(!curItems.length)return;
   const t=[0,0,0,0];curItems.forEach(it=>{const x=it.g/100;t[0]+=it.k*x;t[1]+=it.p*x;t[2]+=it.f*x;t[3]+=it.c*x});
-  [1,2,3,4].forEach((n,j)=>$('#m'+n).value=j?Math.round(t[j]*10)/10:Math.round(t[0]));
+  [1,2,3,4].forEach((n,j)=>$('#m'+n).value=j?R1(t[j]):Math.round(t[0]));
   $('#ig').value=curItems.map(it=>it.g+' g '+it.n).join(', ');
+  const T=$('#itot');if(T)T.innerHTML='<span>Razem w posiłku</span><b>'+Math.round(t[0])+' kcal</b><small>B '+R1(t[1])+' g, T '+R1(t[2])+' g, W '+R1(t[3])+' g</small>';
 }
-function gramsInput(el){const it=curItems[+el.dataset.i];if(!it)return;it.g=Math.max(0,num2(el.value));el.parentNode.querySelector('.ik').textContent=Math.round(it.g*it.k/100);recalcItems()}
+function gramsInput(el){const i=+el.dataset.i,it=curItems[i];if(!it)return;it.g=Math.max(0,num2(el.value));const s=document.querySelector('.is[data-i="'+i+'"]');if(s)s.textContent=itemSub(it);recalcItems()}
 function dbMatch(txt){const r=nrm(txt);let best=null,bs=0;FOOD.forEach(e=>{if(e.t.length>bs&&e.t.every(al=>al.some(a=>r.includes(a)))){best=e;bs=e.t.length}});return best}
 const resRow=(f,i)=>`<button class="sgi" data-a="padd" data-i="${i}"><span>${esc(f.n)}${f.db?' (baza)':''}</span><small>${Math.round(f.k)} kcal / 100 g</small></button>`;
 function prodSearch(q){
@@ -670,15 +665,18 @@ function prodSearch(q){
   else prodRes=S.foods.slice(-6).reverse();
   $('#pl').innerHTML=prodRes.map(resRow).join('')||(q?`<p class="empty" style="margin:6px 2px">Brak w Moich produktach. Użyj skanera, etykiety albo „Szukaj w sieci”.</p>`:'');
 }
-function showDraft(p){
-  $('#pdn').value=p.n||'';$('#pdk').value=p.k??'';$('#pdp').value=p.p??'';$('#pdf').value=p.f??'';$('#pdc').value=p.c??'';$('#pdg').value=p.g||100;
+function showDraft(p,idx){
+  editIdx=idx==null?null:idx;const r=v=>v==null||v===''||isNaN(v)?'':Math.round(v*10)/10;
+  $('#pdn').value=p.n||'';$('#pdk').value=r(p.k);$('#pdp').value=r(p.p);$('#pdf').value=r(p.f);$('#pdc').value=r(p.c);$('#pdg').value=p.g||100;
+  document.querySelector('[data-a="pdadd"]').textContent=editIdx==null?'Dodaj do posiłku':'Zapisz zmiany';
   $('#pd').hidden=false;$('#pl').innerHTML='';openD($('#pr'));
 }
 function draftAdd(){
   const n=$('#pdn').value.trim();if(!n){$('#pdn').classList.add('err');$('#pdn').focus();return}
   const it={n,g:num2($('#pdg').value)||100,k:num2($('#pdk').value),p:num2($('#pdp').value),f:num2($('#pdf').value),c:num2($('#pdc').value)};
-  if($('#pds').checked){const key=nkey(n),e=S.foods.find(x=>nkey(x.n)===key),rec={n,k:it.k,p:it.p,f:it.f,c:it.c};if(e)Object.assign(e,rec);else S.foods.push(rec);save()}
-  curItems.push(it);renderItems();$('#pd').hidden=true;$('#pm').textContent='Dodano: '+n+'. Ustaw gramaturę na liście.';
+  if($('#pds').checked)saveFood(it);
+  if(editIdx!=null&&curItems[editIdx]){Object.assign(curItems[editIdx],it);renderItems()}else addItem(it,it.g);
+  $('#pd').hidden=true;editIdx=null;$('#pm').textContent='Zapisano: '+n+'.';
 }
 function shrink(file,max){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 async function labelScan(file){
@@ -686,12 +684,15 @@ async function labelScan(file){
   try{
     const img=await shrink(file,1400);
     const r=await aiAsk('To zdjęcie etykiety albo tabeli wartości odżywczych produktu spożywczego. Odczytaj wartości na 100 g (lub 100 ml). Jeśli podano je tylko na porcję, przelicz na 100 g. Odpowiedz wyłącznie obiektem JSON {"name":"nazwa produktu jeśli widoczna, inaczej pusty tekst","kcal":liczba,"p":białko w g,"f":tłuszcz w g,"c":węglowodany w g}. Żadnego innego tekstu.',img);
-    const j=jparse(r.text);showDraft({n:j.name||'',k:num2(j.kcal),p:num2(j.p),f:num2(j.f),c:num2(j.c)});
-    m.textContent='Odczytano z etykiety. Sprawdź wartości i ustaw gramaturę.';
+    const j=jparse(r.text),pr={n:String(j.name||'').trim()||'Produkt z etykiety',k:num2(j.kcal),p:num2(j.p),f:num2(j.f),c:num2(j.c),u:0};
+    if(!pr.k&&!pr.p&&!pr.f&&!pr.c)throw new Error('empty');
+    saveFood(pr);addItem(pr,100);openD($('#pr'));
+    m.textContent='Odczytano z etykiety. Sprawdź wartości pod nazwą (dotknij nazwy, aby je poprawić) i ustaw gramaturę.';
   }catch(e){m.textContent=aiErr(e)}
 }
-async function aiItems(photo){
-  const ing=$('#ig').value.trim(),n=$('#aim'),b=photo?$('#aip'):$('#aib');
+async function aiItems(photo,box){
+  const ing=(box?$('#aiq').value.trim():'')||$('#ig').value.trim(),n=box?$('#aiqm'):$('#aim'),b=box?(photo?$('#aipb'):$('#aiqb')):(photo?$('#aip'):$('#aib'));
+  if(!aiReady()){n.innerHTML=HINT;return}
   if(photo&&!curImg)return;
   if(!photo&&!ing){n.textContent='Opisz posiłek, np. 100 g skyru, 50 g borówek albo kanapka z szynką.';return}
   const t0=b.textContent;b.disabled=true;b.textContent='Liczę…';n.textContent='';
@@ -718,11 +719,13 @@ async function offSearch(){
 async function lookupEAN(code){
   const m=$('#pm');m.textContent='Szukam kodu '+code+'…';openD($('#pr'));
   try{
-    const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,brands,nutriments');
+    const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,brands,nutriments,serving_quantity');
     const j=await r.json();if(j.status!==1)throw 0;
-    const n=j.product.nutriments||{},b=j.product.brands?j.product.brands.split(',')[0]+' ':'';
-    showDraft({n:(b+(j.product.product_name||'')).trim()||code,k:n['energy-kcal_100g'],p:n.proteins_100g,f:n.fat_100g,c:n.carbohydrates_100g});
-    m.textContent='Znaleziono w Open Food Facts. Sprawdź wartości i ustaw gramaturę.';
+    const n=j.product.nutriments||{},b=j.product.brands?j.product.brands.split(',')[0]+' ':'',sv=+j.product.serving_quantity;
+    const pr={n:(b+(j.product.product_name||'')).trim()||code,k:+n['energy-kcal_100g'],p:+n.proteins_100g||0,f:+n.fat_100g||0,c:+n.carbohydrates_100g||0,u:sv>=5&&sv<=500?sv:0};
+    if(isNaN(pr.k)){showDraft(pr);m.textContent='Produkt znaleziony, ale brakuje kalorii. Uzupełnij wartości.';return}
+    saveFood(pr);addItem(pr,pr.u||100);
+    m.textContent='Dodano: '+pr.n+'. Zmień gramaturę na liście, a makro posiłku przeliczy się samo.';
   }catch(e){m.textContent='Nie znaleziono kodu '+code+'. Zrób zdjęcie etykiety albo dodaj produkt ręcznie.'}
 }
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
@@ -744,8 +747,9 @@ async function scanOpen(){
 }
 function scanClose(){clearInterval(scTimer);scTimer=null;if(scStream){scStream.getTracks().forEach(t=>t.stop());scStream=null}if(scReader){try{scReader.reset()}catch(e){}scReader=null}$('#sc').hidden=true}
 function aiSetHTML(){
-  const a=S.set.ai||{};
-  return `<h3>Serwer AI</h3><p class="empty" style="margin-bottom:8px">Adres i hasło własnego serwera (instrukcja w pliku README). Bez tego AI działa tylko w wersji otwartej w Claude.</p><input id="aiu" placeholder="https://nazwa.twojekonto.workers.dev" value="${esc(a.url||'')}" autocomplete="off" autocapitalize="off"><input id="aik" type="password" placeholder="Hasło aplikacji" value="${esc(a.key||'')}" style="margin-top:8px"><div class="acts" style="margin-top:8px"><button class="ghost" data-a="aisv">Zapisz</button><button class="ghost" data-a="aitst">Przetestuj</button></div><p class="empty" id="aimsg" style="margin-top:8px"></p>`;
+  const cfg=window.PLANER_CONFIG&&PLANER_CONFIG.aiUrl,a=S.set.ai||{};
+  if(cfg||SMP)return `<h3>AI</h3><p class="empty" style="margin-bottom:8px">${cfg?'Połączone z serwerem AI. Nic nie musisz wpisywać.':'AI działa przez Claude w tej wersji aplikacji.'}</p><div class="acts"><button class="ghost" data-a="aitst">Przetestuj AI</button></div><p class="empty" id="aimsg" style="margin-top:8px"></p>`;
+  return `<h3>AI</h3><p class="empty" style="margin-bottom:8px">AI nie jest jeszcze skonfigurowane. Adres serwera wpisuje się raz w pliku config.js w repozytorium (instrukcja w README), potem działa samo.</p><details id="adv"><summary>Zaawansowane: wpisz serwer ręcznie</summary><div class="dc"><input id="aiu" placeholder="https://nazwa.twojekonto.workers.dev" value="${esc(a.url||'')}" autocomplete="off" autocapitalize="off"><input id="aik" type="password" placeholder="Hasło (jeśli ustawione)" value="${esc(a.key||'')}" style="margin-top:8px"><div class="acts" style="margin-top:8px"><button class="ghost" data-a="aisv">Zapisz</button><button class="ghost" data-a="aitst">Przetestuj</button></div><p class="empty" id="aimsg" style="margin-top:8px"></p></div></details>`;
 }
 function foodsHTML(){
   return `<h3>Moje produkty</h3>`+(S.foods.length?`<div class="grp">`+S.foods.map((f,i)=>`<div class="meal"><div class="mi"><span><span class="mn">${esc(f.n)}</span><span class="mm">${Math.round(f.k)} kcal, B ${f.p}, T ${f.f}, W ${f.c} na 100 g</span></span></div><button class="x" data-a="fdel" data-i="${i}" aria-label="Usuń ${esc(f.n)}">×</button></div>`).join('')+`</div>`:`<p class="empty">Produkty ze skanera, etykiet i wyszukiwarki zapiszą się tutaj.</p>`);
@@ -780,7 +784,7 @@ function renderSug(){
   $('#sg').innerHTML=h;
 }
 function openSheet(slot,pre,newSlot,edit){
-  editing=edit||null;sSlot=SL.some(s=>s[0]===slot)?slot:SL[0][0];$('#stt').textContent=editing?'Edytuj posiłek':'Dodaj posiłek';$('#hsw').hidden=!!editing&&editing.k==='h';$('#hs').checked=editing&&editing.k==='p'?!!find(pre.name):true;$('#sd').hidden=!!editing&&editing.k==='h';$('#aim').textContent='';$('#lcm').textContent='';$('#qt').value=pre&&pre.qty?pre.qty:1;curItems=pre&&pre.items?JSON.parse(JSON.stringify(pre.items)):[];renderItems();$('#pd').hidden=true;$('#pm').textContent='';$('#ps').value='';prodSearch('');refreshAI();$('#qrow').hidden=!!editing&&editing.k==='h';$('#sd').textContent=dlabel(sel);chips();
+  editing=edit||null;sSlot=SL.some(s=>s[0]===slot)?slot:SL[0][0];$('#stt').textContent=editing?'Edytuj posiłek':'Dodaj posiłek';$('#hsw').hidden=!!editing&&editing.k==='h';$('#hs').checked=editing&&editing.k==='p'?!!find(pre.name):true;$('#sd').hidden=!!editing&&editing.k==='h';$('#aim').textContent='';$('#lcm').textContent='';$('#qt').value=pre&&pre.qty?pre.qty:1;curItems=pre&&pre.items?JSON.parse(JSON.stringify(pre.items)):[];renderItems();$('#pd').hidden=true;$('#pm').textContent='';$('#aiqm').innerHTML='';$('#aiq').value='';$('#ps').value='';prodSearch('');refreshAI();$('#qrow').hidden=!!editing&&editing.k==='h';$('#sd').textContent=dlabel(sel);chips();
   $('#nm').value='';$('#nm').classList.remove('err');[1,2,3,4].forEach(i=>$('#m'+i).value='');$('#mx').open=false;$('#ig').value='';setImg('');$('#ex').open=false;$('#ns').hidden=!newSlot;chips();$('#nsn').value='';$('#nsn').classList.remove('err');
   if(pre){$('#nm').value=pre.name;fill(pre)}
   $('#ov').hidden=false;renderSug();
@@ -845,18 +849,22 @@ document.addEventListener('click',e=>{
   else if(a==='gm'){const it=curItems[+D.i];if(it){it.g=Math.max(0,Math.round(it.g-(it.g>150?25:10)));renderItems()}}
   else if(a==='gp'){const it=curItems[+D.i];if(it){it.g=Math.round(it.g+(it.g>=150?25:10));renderItems()}}
   else if(a==='idel'){curItems.splice(+D.i,1);renderItems();if(!curItems.length)[1,2,3,4].forEach(n=>$('#m'+n).value='')}
-  else if(a==='padd'){const f=prodRes[+D.i];if(f){curItems.push({n:f.n,g:f.u||100,k:+f.k||0,p:+f.p||0,f:+f.f||0,c:+f.c||0});if(!f.db&&!S.foods.some(x=>nkey(x.n)===nkey(f.n))){S.foods.push({n:f.n,k:f.k,p:f.p,f:f.f,c:f.c});save()}renderItems();$('#ps').value='';prodSearch('')}}
+  else if(a==='padd'){const f=prodRes[+D.i];if(f){if(!f.db&&!S.foods.some(x=>nkey(x.n)===nkey(f.n)))saveFood(f);addItem(f,f.u||100);$('#ps').value='';prodSearch('')}}
+  else if(a==='iedit'){const it=curItems[+D.i];if(it)showDraft(it,+D.i)}
   else if(a==='bar')scanOpen()
   else if(a==='scx')scanClose()
   else if(a==='ean'){const c=$('#ean').value.trim();if(c){scanClose();lookupEAN(c)}}
-  else if(a==='lab')$('#lbf').click()
+  else if(a==='lab'){if(aiReady())$('#lbf').click();else $('#pm').innerHTML=HINT}
+  else if(a==='aiq')aiItems(false,true)
+  else if(a==='aphoto'){if(!aiReady())$('#aiqm').innerHTML=HINT;else{aiAfter=true;$('#pf').click()}}
+  else if(a==='goset'){closeS();view='set';render('up')}
   else if(a==='off')offSearch()
   else if(a==='pman')showDraft({n:$('#ps').value.trim()})
   else if(a==='pdadd')draftAdd()
   else if(a==='pdx')$('#pd').hidden=true
   else if(a==='fdel'){S.foods.splice(+D.i,1);save();render()}
-  else if(a==='aisv'){const u=$('#aiu').value.trim(),k=$('#aik').value;S.set.ai=u?{url:u,key:k}:undefined;save();refreshAI();$('#aimsg').textContent=u?'Zapisano.':'Usunięto serwer AI.'}
-  else if(a==='aitst'){const u=$('#aiu').value.trim(),k=$('#aik').value,m=$('#aimsg');S.set.ai=u?{url:u,key:k}:undefined;save();m.textContent='Testuję…';aiAsk('Odpowiedz wyłącznie obiektem JSON {"ok":true}').then(r=>{m.textContent='Działa. Odpowiedź serwera: '+String(r.text).slice(0,60)}).catch(e=>{m.textContent=aiErr(e)})}
+  else if(a==='aisv'){const u=(($('#aiu')||{}).value||'').trim(),k=($('#aik')||{}).value||'';S.set.ai=u?{url:u,key:k}:undefined;save();refreshAI();$('#aimsg').textContent=u?'Zapisano.':'Usunięto serwer AI.'}
+  else if(a==='aitst'){const m=$('#aimsg');if($('#aiu')){const u=$('#aiu').value.trim();S.set.ai=u?{url:u,key:$('#aik').value}:undefined;save()}m.textContent='Testuję…';aiAsk('Odpowiedz wyłącznie obiektem JSON {"ok":true}').then(r=>{m.textContent='Działa. Odpowiedź: '+String(r.text).slice(0,60)}).catch(e=>{m.textContent=aiErr(e)})}
   else if(a==='photo')$('#pf').click()
   else if(a==='rmph')setImg('')
   else if(a==='tog'){openId=openId===D.id?null:D.id;render()}
