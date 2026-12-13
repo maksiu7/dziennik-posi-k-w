@@ -1,6 +1,7 @@
 // Serwer pośredniczący dla Planera posiłków (Cloudflare Workers, darmowy plan).
-// Ustaw w Cloudflare: sekrety APP_KEY oraz GEMINI_API_KEY (darmowy) albo ANTHROPIC_API_KEY (płatny).
-// Opcjonalnie: GEMINI_MODEL, ANTHROPIC_MODEL, ALLOWED_ORIGIN (np. https://twojanazwa.github.io).
+// Ustaw w Cloudflare: sekret GEMINI_API_KEY (darmowy) albo ANTHROPIC_API_KEY (płatny).
+// Zalecane: ALLOWED_ORIGIN (np. https://twojanazwa.github.io), wtedy serwer przyjmuje zapytania tylko z Twojej strony.
+// Opcjonalnie: APP_KEY (hasło), GEMINI_MODEL, ANTHROPIC_MODEL.
 export default {
   async fetch(req, env) {
     const cors = {
@@ -10,7 +11,9 @@ export default {
     };
     const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'content-type': 'application/json' } });
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
-    if (req.method !== 'POST') return J({ ok: true });
+    if (req.method !== 'POST') return J({ ok: true, service: 'planer-ai' });
+    const origin = req.headers.get('origin');
+    if (env.ALLOWED_ORIGIN && origin && origin !== env.ALLOWED_ORIGIN) return J({ error: 'Niedozwolone źródło zapytania' }, 403);
     if (env.APP_KEY && req.headers.get('x-app-key') !== env.APP_KEY) return J({ error: 'Nieprawidłowe hasło aplikacji' }, 401);
     let b;
     try { b = await req.json(); } catch { return J({ error: 'Zły format zapytania' }, 400); }

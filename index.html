@@ -624,10 +624,19 @@ const aiReady=()=>!!SMP||!!aiCfg();
 const imgReady=()=>aiCfg()?true:IMGOK;
 function refreshAI(){const a=$('#ai'),q=$('#aip');if(a)a.hidden=!aiReady();if(q)q.hidden=!(curImg&&imgReady())}
 const HINT='AI nie jest jeszcze skonfigurowane. Adres serwera wpisuje się raz w pliku config.js (instrukcja w README), potem działa samo.';
-const aiErr=e=>e&&e.message==='noai'?'AI jest niedostępne. Ustaw serwer AI w Ustawieniach.':'Nie udało się. Spróbuj ponownie.'+(e&&e.message&&e.message!=='noai'&&e.message!=='empty'?' ('+String(e.message).slice(0,70)+')':'');
+const aiErr=e=>{const m=(e&&e.message)||'';
+  if(m==='noai')return 'AI jest niedostępne. Adres serwera AI wpisz raz w pliku config.js (instrukcja w README).';
+  if(/HTTP (404|405)/.test(m))return 'Adres serwera AI jest nieprawidłowy (kod '+m.slice(5,8)+'). To nie jest adres Workera z Cloudflare, tylko zwykła strona. Powinien wyglądać tak: https://nazwa.konto.workers.dev';
+  if(/HTTP 401|hasł/i.test(m))return 'Serwer odrzucił hasło. Sprawdź aiKey w config.js oraz APP_KEY w serwerze.';
+  if(/HTTP 403|Niedozwolone/i.test(m))return 'Serwer nie przyjmuje zapytań z tej strony. W Cloudflare ustaw ALLOWED_ORIGIN na dokładny adres aplikacji (bez ukośnika na końcu).';
+  if(/HTTP 5|Gemini|Claude|klucz|model/i.test(m))return 'Serwer działa, ale AI zgłosiło błąd: '+m.slice(0,90);
+  if(e instanceof TypeError)return 'Nie można połączyć się z serwerem AI. Sprawdź adres w config.js oraz internet.';
+  if(m==='empty')return 'AI nie rozpoznało składników. Opisz posiłek dokładniej.';
+  return 'Nie udało się. Spróbuj ponownie. ('+m.slice(0,70)+')'};
 async function aiAsk(prompt,img){
   const c=aiCfg();
   if(c){
+    if(/github\.io|pages\.dev/i.test(c.url))throw new Error('HTTP 405');
     const r=await fetch(c.url,{method:'POST',headers:{'content-type':'application/json','x-app-key':c.key||''},body:JSON.stringify({prompt,image:img||null})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));
@@ -864,7 +873,7 @@ document.addEventListener('click',e=>{
   else if(a==='pdx')$('#pd').hidden=true
   else if(a==='fdel'){S.foods.splice(+D.i,1);save();render()}
   else if(a==='aisv'){const u=(($('#aiu')||{}).value||'').trim(),k=($('#aik')||{}).value||'';S.set.ai=u?{url:u,key:k}:undefined;save();refreshAI();$('#aimsg').textContent=u?'Zapisano.':'Usunięto serwer AI.'}
-  else if(a==='aitst'){const m=$('#aimsg');if($('#aiu')){const u=$('#aiu').value.trim();S.set.ai=u?{url:u,key:$('#aik').value}:undefined;save()}m.textContent='Testuję…';aiAsk('Odpowiedz wyłącznie obiektem JSON {"ok":true}').then(r=>{m.textContent='Działa. Odpowiedź: '+String(r.text).slice(0,60)}).catch(e=>{m.textContent=aiErr(e)})}
+  else if(a==='aitst'){const m=$('#aimsg');if($('#aiu')){const u=$('#aiu').value.trim();S.set.ai=u?{url:u,key:$('#aik').value}:undefined;save()}const c=aiCfg();m.textContent='Testuję…';(c?(/github\.io|pages\.dev/i.test(c.url)?Promise.reject(new Error('HTTP 405')):fetch(c.url).then(r=>r.ok?r.json().catch(()=>({})):Promise.reject(new Error('HTTP '+r.status))).then(j=>{if(!j||!j.ok)throw new Error('HTTP 405')})):Promise.resolve()).then(()=>aiAsk('Odpowiedz wyłącznie obiektem JSON {"ok":true}')).then(r=>{m.textContent='Działa. Odpowiedź: '+String(r.text).slice(0,60)}).catch(e=>{m.textContent=aiErr(e)})}
   else if(a==='photo')$('#pf').click()
   else if(a==='rmph')setImg('')
   else if(a==='tog'){openId=openId===D.id?null:D.id;render()}
